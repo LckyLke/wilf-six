@@ -5,7 +5,7 @@ project:
   description: >-
     Let S be a numerical semigroup of embedding dimension e, multiplicity m
     and conductor c. Write L for the set of its elements below c.
-    For e = 6 this project proves c ≤ 6 |L| when m ≤ 18, m ≥ 305 or c ≤ 2m.
+    For e = 6 this project proves c ≤ 6 |L| when m ≤ 21, m ≥ 305 or c ≤ 2m.
     For m ≥ 305 it proves m + 103c ≤ 618 |L| + 308, giving strict inequality
     from m = 309. The compared theorem uses only Lean and Mathlib definitions.
     It also covers every generating set with at most five elements. The

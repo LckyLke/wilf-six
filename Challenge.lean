@@ -24,6 +24,6 @@ theorem Wilf.wilf_six_range_plain (A : Finset ℕ) (hA : A.card ≤ 6)
     (hfin : ((AddSubmonoid.closure (A : Set ℕ) : Set ℕ)ᶜ).Finite) (c : ℕ)
     (hc : IsLeast {c : ℕ | ∀ n, c ≤ n → n ∈ AddSubmonoid.closure (A : Set ℕ)} c)
     (m : ℕ) (hm : IsLeast {n : ℕ | 0 < n ∧ n ∈ AddSubmonoid.closure (A : Set ℕ)} m)
-    (hr : A.card ≤ 5 ∨ m ≤ 18 ∨ 305 ≤ m ∨ c ≤ 2*m) :
+    (hr : A.card ≤ 5 ∨ m ≤ 21 ∨ 305 ≤ m ∨ c ≤ 2*m) :
     c ≤ A.card * ((Finset.range c).filter fun x => x ∈ AddSubmonoid.closure (A : Set ℕ)).card := by
   sorry
