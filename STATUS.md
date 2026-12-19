@@ -65,7 +65,7 @@ chosen endpoint, height cap and set of light letters.
 [Permute](Wilf/Six/Permute.lean) transports that predicate under any
 permutation of the five letters.
 
-[Sumset](Wilf/Six/Sumset.lean) proves `ShortCheck` and both consequences
+[Sumset](Wilf/Six/Triple.lean) proves `ShortCheck` and both consequences
 used by the computer-assisted argument. This includes the bound of 47
 on the number of short nonzero words for $m\le56$. When $m\ge41$ the
 staircase contains a word of length at least four. In particular
@@ -87,7 +87,7 @@ $c\ge3m+5$ and the set of light letters for $p=3$ is nonempty.
 
 ## What remains outside the kernel
 
-The more specific sufficient condition in [Sumset](Wilf/Six/Sumset.lean)
+A sufficient condition in [Sumset](Wilf/Six/Triple.lean)
 is
 
 ```lean
@@ -113,7 +113,24 @@ Lean reduction, recomputing the allowed lengths at the new endpoints.
 | 3 | 161–163 | 9,859 | 59,999,997 |
 | 4 | 267–304 | 37,728 | 57,357,679 |
 
-We still need to construct the two tables in Lean. In particular, the
+[Entries](Wilf/Six/Entries.lean) now checks the two scalar inequalities
+for each of the 566 labeled intervals and the two additional intervals
+above. The [translation script](scripts/entries.py) extracts the mass
+multiplier, tangents and nonzero right-hand sides with their multipliers.
+It cross-checks the slope and intercept against the stored values.
+The kernel recomputes the sum of squares, constant term and endpoint
+gains from these literals. The theorem `Entry.tests` connects them with
+the actual cost of an interval, given a local comparison.
+
+The remaining sufficient condition, `Wilf.Six.six_of_assembly`, is
+
+```lean
+Wilf.Six.AssemblyFor Wilf.Six.Listed 3 22 163 →
+Wilf.Six.AssemblyFor Wilf.Six.Listed 4 57 304 →
+Wilf.StatementCheck.Plain 6
+```
+
+We still need to construct those two proofs in Lean. In particular, the
 individual counting inequalities must be assembled with the signed
 multipliers, the prices must be checked on the bounded domains, and
 the orbits and intervals must cover every required family and choice

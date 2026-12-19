@@ -29,7 +29,7 @@ No upper bound on the conductor, genus or word length is assumed.
 | `Wilf.NumSgp.wilf_le_five` | Every $e\le5$ |
 | `Wilf.NumSgp.wilf_six_small` | $e=6$ and $m\le21$ |
 | `Wilf.NumSgp.wilf_six_bound` | $e=6$ and $m\ge305$, including the quantitative estimate |
-| [Wilf.Six.short_check](Wilf/Six/Sumset.lean) | For any six residues modulo $41 \le m \le 56$, their triple sums miss a residue and have size at most 48 |
+| [Wilf.Six.short_check](Wilf/Six/Triple.lean) | For any six residues modulo $41 \le m \le 56$, their triple sums miss a residue and have size at most 48 |
 | `Wilf.NumSgp.conductor_six` | $e=6$ and $m\ge41$ imply $c\ge3m+5$ |
 | `Wilf.NumSgp.wilf_six_strict` | $e=6$ and $m\ge309$ |
 | [Wilf.wilf_six_range_plain](Wilf/WilfSixRange.lean) | Generating sets of size at most six with the indicated range hypothesis |
@@ -63,7 +63,7 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 58 results. The only permitted axioms are
+`#print axioms` on 61 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 The coefficients are integer literals. The finite comparisons use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)
@@ -75,6 +75,7 @@ separate finite comparisons. Use
 The separate [research checks](research/r46/CHECKS.md) can be run with
 
 ```sh
+python3 -B scripts/entries.py --check
 python3 -B research/r46/verify.py
 ./research/r46/check_lean.sh
 ```
@@ -106,9 +107,13 @@ do not import any result of that program.
    relabeling. [Intervals](Wilf/Six/Intervals.lean) reduces the use of
    any such certificate to its row inequality, two endpoint tests and
    bounded pointwise comparisons.
-7. [Sumset](Wilf/Six/Sumset.lean) proves both applications of the short
+7. [Sumset](Wilf/Six/Triple.lean) proves both applications of the short
    sumset bound. Its theorem `six_of_tables` states the two table
    obligations as explicit hypotheses.
+8. [Endpoint](Wilf/Six/Endpoint.lean) and [Entries](Wilf/Six/Entries.lean)
+   prove both endpoint comparisons for all 568 records. The remaining
+   obligations of `six_of_assembly` are to select a record in every case
+   and prove its row bound and local inequalities.
 
 The library builds on [wilf-five](https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d)
 and [wilf-four](https://github.com/LckyLke/wilf-four).

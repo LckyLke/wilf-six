@@ -58,6 +58,9 @@ theorems=(
   Wilf.Six.long_word
   Wilf.Six.light_exists
   Wilf.Six.six_of_tables
+  Wilf.Six.Entry.tests
+  Wilf.Six.listed_ok
+  Wilf.Six.six_of_assembly
   Wilf.NumSgp.conductor_six
   Wilf.Six.of_pairs
   Wilf.Six.three_low
@@ -79,7 +82,9 @@ theorems=(
 out="$(lake env lean .lake/audit.lean)" || { echo "$out" >&2; exit 1; }
 echo "$out"
 for thm in "${theorems[@]}"; do
-  grep -Fxq "'$thm' depends on axioms: [propext, Classical.choice, Quot.sound]" <<< "$out" ||
+  expected='[propext, Classical.choice, Quot.sound]'
+  if [[ "$thm" == Wilf.Six.listed_ok ]]; then expected='[propext, Quot.sound]'; fi
+  grep -Fxq "'$thm' depends on axioms: $expected" <<< "$out" ||
     { echo "Unexpected axioms for $thm" >&2; exit 1; }
 done
 echo "All ${#theorems[@]} axiom checks passed."
