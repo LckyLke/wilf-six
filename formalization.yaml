@@ -1,0 +1,94 @@
+version: "v0.4"
+
+project:
+  name: "Wilf’s inequality for six generators in selected multiplicity ranges"
+  description: >-
+    Let S be a numerical semigroup of embedding dimension e, multiplicity m
+    and conductor c. Write L for the set of its elements below c.
+    For e = 6 this project proves c ≤ 6 |L| when m ≤ 18, m ≥ 305 or c ≤ 2m.
+    For m ≥ 305 it proves m + 103c ≤ 618 |L| + 308, giving strict inequality
+    from m = 309. The compared theorem uses only Lean and Mathlib definitions.
+    It also covers every generating set with at most five elements. The
+    unrestricted six-generator statement remains a separate proof obligation.
+  authors: ["Luke Friedrichs"]
+  responsible_maintainers: ["Luke Friedrichs"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [20M14, 11D07]
+
+sources:
+  - title: "A Circle-of-Lights Algorithm for the Money-Changing Problem"
+    authors: ["Herbert S. Wilf"]
+    type: paper
+    id: "doi:10.2307/2320864"
+    relationship: adapts
+    note: "The original question specializes to the stated ranges."
+  - title: "A graph-theoretic approach to Wilf’s conjecture"
+    authors: ["Shalom Eliahou"]
+    type: paper
+    id: "arXiv:1909.03699"
+    relationship: formalizes
+    note: "The theorem for m ≤ 3e gives the range m ≤ 18 at e = 6."
+  - title: "An asymptotic result concerning a question of Wilf"
+    authors: ["Alex Zhai"]
+    type: paper
+    id: "arXiv:1111.2779"
+    relationship: background
+    note: "Apéry sets and downward closed sets of exponent vectors."
+
+related_formalizations:
+  - id: "https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d"
+    relationship: builds-on
+    note: >-
+      The five-generator library supplies the smaller dimensions and
+      dimension-independent lemmas about Apéry sets and staircases.
+
+status:
+  scope: >-
+    The compared statement Wilf.wilf_six_range_plain includes an explicit
+    range hypothesis. Only the separate Challenge contains a statement hole.
+    The Python research files do not participate in this Lean proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        AI assisted with the mathematical argument, numerical exploration,
+        coefficient search and Lean implementation. The kernel checks the
+        integer comparisons. A Lean induction extends them to all word lengths.
+      prompting_notes: >-
+        The author directed the project and requested a self-contained
+        proof and an independent Mathlib statement.
+  notes: >-
+    A complete model history for the earlier research and reused code is unavailable.
+
+fidelity:
+  divergences: >-
+    The statement allows redundant generators and uses the actual cardinality
+    of the generating set. In dimension six the last hypothesis restricts
+    the multiplicity or the conductor.
+
+review:
+  status: unchecked
+  notes: "No independent human review is claimed."
+
+alignment:
+  namespace: Wilf
+  statements:
+    - source: "Wilf’s inequality for the indicated multiplicity and conductor ranges"
+      lean: Wilf.wilf_six_range_plain
+      module: Wilf.WilfSixRange
+      status: proved
+      note: >-
+        The additive closure of A is cofinite. The two IsLeast hypotheses
+        fix the conductor and the multiplicity. The filtered range computes
+        the cardinality of the set of elements below the conductor.
+
+acknowledgements: "Lean 4, Mathlib and the earlier wilf-four and wilf-five projects."

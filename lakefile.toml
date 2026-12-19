@@ -1,8 +1,8 @@
 name = "wilfSix"
 version = "0.1.0"
-defaultTargets = ["Wilf"]
+defaultTargets = ["Wilf", "Challenge", "Solution"]
 license = "Apache-2.0"
-description = "Wilf's inequality in embedding dimension six in Lean 4"
+description = "Wilf’s inequality in embedding dimension six in Lean 4"
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,9 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "Wilf"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
