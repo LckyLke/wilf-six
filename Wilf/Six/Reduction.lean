@@ -1,5 +1,6 @@
 module
 
+public import Wilf.Six.Low
 public import Wilf.Six.Pair
 public import Wilf.Six.Quantitative
 public import Wilf.Six.Support3Plan
@@ -24,24 +25,38 @@ theorem of_three {A : Stair5} {S : NumSgp} {σ : Dir ≃ S.Gen}
     (support3.margin_mono (by decide +kernel) hm support3_margin)
 
 /-- A case of the remaining problem indexed by the maximum support size
-    and the upper bound on the multiplicity. -/
-def RangeCase (p b : ℕ) : Prop :=
+    and the interval for the multiplicity. -/
+def RangeCase (p a b : ℕ) : Prop :=
   ∀ (S : NumSgp) (σ : Dir ≃ S.Gen) (A : Stair5),
     (∀ u, u ∈ A.T ↔ S.Can (upN σ u)) →
-    19 ≤ S.mult → S.mult ≤ b → 2*S.mult < S.cond →
+    a ≤ S.mult → S.mult ≤ b → 2*S.mult < S.cond →
     Bounded A p → ¬ Bounded A (p-1) → S.WilfIneq
 
-def Remaining : Prop := RangeCase 3 163 ∧ RangeCase 4 304
+def Remaining : Prop := RangeCase 3 22 163 ∧ RangeCase 4 57 304
 
 end Wilf.Six
 
 namespace Wilf.NumSgp
 open Six
 
-theorem wilf_six_small (S : NumSgp) (he : S.embDim = 6) (hm : S.mult ≤ 18) :
+theorem wilf_six_base (S : NumSgp) (he : S.embDim = 6) (hm : S.mult ≤ 18) :
     S.WilfIneq := by
   apply S.wilf_of_mult_le_three_mul
   omega
+
+theorem wilf_six_small (S : NumSgp) (he : S.embDim = 6) (hm : S.mult ≤ 21) :
+    S.WilfIneq := by
+  by_cases hb : S.mult ≤ 18
+  · exact S.wilf_six_base he hb
+  obtain ⟨σ⟩ := exists_equiv (n := 5) he
+  obtain ⟨A,hA,_⟩ := exists_stairN σ
+  by_cases h4 : Bounded A 4
+  · by_cases h3 : Bounded A 3
+    · by_cases h2 : Bounded A 2
+      · exact of_pairs hA (by omega) h2
+      exact three_low hA (by omega) hm h3 h2
+    exact four_low hA (by omega) (by omega) h4 h3
+  exact (of_full hA (by omega) (full_of_unbounded h4)).1
 
 /-- A quantitative estimate valid in embedding dimension six for m ≥ 305. -/
 theorem wilf_six_bound (S : NumSgp) (he : S.embDim = 6) (hm : 305 ≤ S.mult) :
@@ -67,7 +82,7 @@ theorem wilf_six_strict (S : NumSgp) (he : S.embDim = 6) (hm : 309 ≤ S.mult) :
 
 theorem wilf_six_of_remaining (S : NumSgp) (he : S.embDim = 6) (hr : Remaining) :
     S.WilfIneq := by
-  by_cases hm : S.mult ≤ 18
+  by_cases hm : S.mult ≤ 21
   · exact S.wilf_six_small he hm
   by_cases hc : S.cond ≤ 2*S.mult
   · exact S.wilf_of_cond_le_two_mult hc
@@ -82,6 +97,8 @@ theorem wilf_six_of_remaining (S : NumSgp) (he : S.embDim = 6) (hr : Remaining) 
       by_cases h : 164 ≤ S.mult
       · exact of_three hA h h3
       exact hr.1 S σ A hA (by omega) (by omega) (by omega) h3 h2
+    by_cases h : S.mult ≤ 56
+    · exact four_low hA (by omega) h h4 h3
     exact hr.2 S σ A hA (by omega) (by omega) (by omega) h4 h3
   exact (of_full hA (by omega) (full_of_unbounded h4)).1
 

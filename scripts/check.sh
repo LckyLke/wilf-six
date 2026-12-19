@@ -20,6 +20,8 @@ theorems=(
   Wilf.wilf_five_plain
   Wilf.Six.rank_bound
   Wilf.Six.of_pairs
+  Wilf.Six.three_low
+  Wilf.Six.four_low
   Wilf.Six.of_three
   Wilf.Six.of_four
   Wilf.Six.of_full
