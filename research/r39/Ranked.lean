@@ -1,10 +1,14 @@
-import Mathlib.Algebra.Group.Equiv.Defs
-import Mathlib.Algebra.Group.Equiv.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Group.Defs
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Group.Equiv.Defs
+public import Mathlib.Algebra.Group.Equiv.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Group.Defs
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 open Finset
 
