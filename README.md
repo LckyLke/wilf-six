@@ -27,7 +27,7 @@ No upper bound on the conductor, genus or word length is assumed.
 | Theorem | Scope |
 | --- | --- |
 | `Wilf.NumSgp.wilf_le_five` | Every $e\le5$ |
-| `Wilf.NumSgp.wilf_six_small` | $e=6$ and $m\le18$ |
+| `Wilf.NumSgp.wilf_six_small` | $e=6$ and $m\le21$ |
 | `Wilf.NumSgp.wilf_six_bound` | $e=6$ and $m\ge305$, including the quantitative estimate |
 | `Wilf.NumSgp.wilf_six_strict` | $e=6$ and $m\ge309$ |
 | [Wilf.wilf_six_range_plain](Wilf/WilfSixRange.lean) | Generating sets of size at most six with the indicated range hypothesis |
@@ -41,12 +41,12 @@ Lean proofs also give the following refinement.
 | $p$ | Multiplicities covered, in addition to $c\le2m$ | Module |
 | --- | --- | --- |
 | 1 or 2 | All | [Pair](Wilf/Six/Pair.lean) |
-| 3 | $m\le18$ or $m\ge164$ | [Reduction](Wilf/Six/Reduction.lean) |
-| 4 | $m\le18$ or $m\ge305$ | [Quantitative](Wilf/Six/Quantitative.lean) |
+| 3 | $m\le21$ or $m\ge164$ | [Low](Wilf/Six/Low.lean) and [Reduction](Wilf/Six/Reduction.lean) |
+| 4 | $m\le56$ or $m\ge305$ | [Low](Wilf/Six/Low.lean) and [Quantitative](Wilf/Six/Quantitative.lean) |
 | 5 | All | [Cube](Wilf/Six/Cube.lean) and [Quantitative](Wilf/Six/Quantitative.lean) |
 
 The two outstanding Lean obligations have $c>2m$. They are
-$p=3,\ 19\le m\le163$ and $p=4,\ 19\le m\le304$.
+$p=3,\ 22\le m\le163$ and $p=4,\ 57\le m\le304$.
 The [statement equivalence](Wilf/Six/Statement.lean) allows redundant
 generators and recovers the conjectured coefficient by taking the set
 of primitive elements.
@@ -61,12 +61,12 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 16 results. The only permitted axioms are
+`#print axioms` on 18 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 The coefficients are integer literals. The finite comparisons use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)
 extends the comparisons to every word length by induction.
-The six certificate modules can compile concurrently. Use
+The eight certificate modules can compile concurrently. Use
 `LEAN_NUM_THREADS=2 ./scripts/check.sh` to reduce concurrent work.
 
 The separate [research checks](research/r46/CHECKS.md) can be run with

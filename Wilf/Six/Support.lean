@@ -79,28 +79,4 @@ theorem full_of_unbounded (h : ¬Bounded A 4) : (1 : V5) ∈ A.T := by
   have he : supp u = univ := eq_univ_of_card (supp u) (by rw [size_supp,Fintype.card_fin]; have := size_le u; omega)
   exact A.down hu fun i => mem_supp.mp (by rw [he]; exact mem_univ i)
 
-theorem indicator_profile (hf : (1 : V5) ∈ A.T) {X : Finset Dir} (hx : 0 < X.card) :
-    indicator X ∈ pts A ∧ (out A (indicator X)).card = 0 ∧
-    5-X.card ≤ cap A (indicator X) := by
-  have hle : indicator X ≤ (1 : V5) := by intro i; by_cases hi : i ∈ X <;> simp [indicator,hi]
-  have hv := A.down hf hle
-  have hn : indicator X ≠ 0 := by
-    intro he
-    have := indicator_card X
-    rw [he,size_zero] at this
-    omega
-  refine ⟨mem_erase.mpr ⟨hn,hv⟩,card_eq_zero.mpr ?_,?_⟩
-  · refine eq_empty_of_forall_notMem fun i hi => ?_
-    obtain ⟨hm,hz⟩ := mem_out.mp hi
-    refine hm (A.down hf fun j => ?_)
-    by_cases hj : j = i
-    · simp [hj,addLetter,hz]
-    · simpa only [addLetter,Function.update_of_ne hj] using hle j
-  · have hh := A.le_ht hf hle
-    rw [sum_tsub_distrib univ (fun i _ => hle i)] at hh
-    have hs : ∑ i, (1 : V5) i = 5 := by simp
-    rw [hs,show (∑ i, indicator X i) = X.card from indicator_len X] at hh
-    unfold cap
-    omega
-
 end Wilf.Six
