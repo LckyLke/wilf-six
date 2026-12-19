@@ -85,11 +85,19 @@ instance (A : Stair5) (a : ℕ) (u : V5) (i : Dir) : Decidable (selected A a u i
   unfold selected
   infer_instance
 
+def markIn (I : Finset Dir) (A : Stair5) (a : ℕ) (u : V5) (i : Dir) : Prop :=
+  u i = 0 ∧ #((I ∩ miss A u).erase i) < a
+
+instance (I : Finset Dir) (A : Stair5) (a : ℕ) (u : V5) (i : Dir) :
+    Decidable (markIn I A a u i) := by
+  unfold markIn
+  infer_instance
+
 /-- Each residue class receives at most one mark per missing direction,
     and at most `a` marks in total. -/
-theorem rank_total (hA : ∀ u, u ∈ A.T ↔ S.Can (upN σ u)) (a : ℕ) :
-    (∑ u ∈ A.T, #(univ.filter (selected A a u))) ≤
-      ∑ u ∈ A.T, min a #(miss A u) := by
+theorem rank_subset_total (I : Finset Dir) (hA : ∀ u, u ∈ A.T ↔ S.Can (upN σ u)) (a : ℕ) :
+    (∑ u ∈ A.T, #(I.filter (markIn I A a u))) ≤
+      ∑ u ∈ A.T, min a #(I ∩ miss A u) := by
   classical
   let : NeZero S.mult := ⟨S.mult_pos.ne'⟩
   let f : ↥A.T → ZMod S.mult := fun u => res σ u
@@ -107,38 +115,48 @@ theorem rank_total (hA : ∀ u, u ∈ A.T ↔ S.Can (upN σ u)) (a : ℕ) :
   have tr (g : V5 → ℕ) : ∑ u ∈ A.T, g u = ∑ x, g (Y x) := by
     rw [← sum_attach A.T g]
     exact (Equiv.sum_comp e (fun u => g u.val)).symm
-  rw [tr (fun u => #(univ.filter (selected A a u))),tr (fun u => min a #(miss A u))]
-  let B (x : ZMod S.mult) := univ.filter fun i => selected A a (Y (x+p i)) i
-  have remap : (∑ x, #(univ.filter (selected A a (Y x)))) = ∑ x, #(B x) := by
+  rw [tr (fun u => #(I.filter (markIn I A a u))),tr (fun u => min a #(I ∩ miss A u))]
+  let B (x : ZMod S.mult) := I.filter fun i => markIn I A a (Y (x+p i)) i
+  have remap : (∑ x, #(I.filter (markIn I A a (Y x)))) = ∑ x, #(B x) := by
     simp only [B,card_filter]
-    rw [sum_comm, sum_comm (s := (univ : Finset (ZMod S.mult))) (t := (univ : Finset Dir))]
+    rw [sum_comm, sum_comm (s := (univ : Finset (ZMod S.mult))) (t := I)]
     refine sum_congr rfl fun i _ => ?_
     exact (Equiv.sum_comp (Equiv.addRight (p i))
-      (fun x => if selected A a (Y x) i then 1 else 0)).symm
+      (fun x => if markIn I A a (Y x) i then 1 else 0)).symm
   rw [remap]
   refine sum_le_sum fun x _ => ?_
-  have info {i} (hi : i ∈ B x) : selected A a (Y (x+p i)) i := (mem_filter.mp hi).2
+  have info {i} (hi : i ∈ B x) : markIn I A a (Y (x+p i)) i := (mem_filter.mp hi).2
   refine le_min ?_ (card_le_card fun i hi => ?_)
   · rcases (B x).eq_empty_or_nonempty with hem | hn
     · simp [hem]
     obtain ⟨j,hj,hmax⟩ := (B x).exists_max_image
       (fun i => score σ (Y (x+p i) + pad i)) hn
-    have sub : (B x).erase j ⊆ (miss A (Y (x+p j))).erase j := by
+    have sub : (B x).erase j ⊆ (I ∩ miss A (Y (x+p j))).erase j := by
       intro i hi
       obtain ⟨hne,hb⟩ := mem_erase.mp hi
-      refine mem_erase.mpr ⟨hne, incompatible hA hne (info hj).1 ?_ (hmax i hb)⟩
+      refine mem_erase.mpr ⟨hne, mem_inter.mpr ⟨(mem_filter.mp hb).1,
+        incompatible hA hne (info hj).1 ?_ (hmax i hb)⟩⟩
       simp only [res_step,he,p]
       exact add_right_comm _ _ _
     have h := (card_le_card sub).trans_lt (info hj).2
     rw [card_erase_of_mem hj] at h
     omega
-  · refine mem_miss.mpr fun h => ?_
+  · refine mem_inter.mpr ⟨(mem_filter.mp hi).1,mem_miss.mpr fun h => ?_⟩
     have heq : res σ (addLetter (Y x) i) = res σ (Y (x+p i)) := by
       simp only [res_step,he,p]
     have eq := score_injective σ (le_antisymm (minimal hA h heq) (minimal hA (hy _) heq.symm))
     have := congrFun eq i
     simp [addLetter,(info hi).1] at this
 
+
+/-- Each residue class receives at most one mark per missing direction,
+    and at most `a` marks in total. -/
+theorem rank_total (hA : ∀ u, u ∈ A.T ↔ S.Can (upN σ u)) (a : ℕ) :
+    (∑ u ∈ A.T, #(univ.filter (selected A a u))) ≤
+      ∑ u ∈ A.T, min a #(miss A u) := by
+  have he (u) : markIn univ A a u = selected A a u := by
+    funext i; simp [markIn,selected]
+  simpa only [he,univ_inter] using rank_subset_total univ hA a
 
 theorem selected_count (A : Stair5) (a : ℕ) (u : V5) :
     #(univ.filter (selected A a u)) =
@@ -185,6 +203,48 @@ theorem rank_bound (hA : ∀ u, u ∈ A.T ↔ S.Can (upN σ u)) (a : ℕ) (ha : 
   have he : rankVal a 0 0 0 = -5 := by simp [rankVal,rankMarks,ha]
   rw [← sum_erase_add _ _ A.zero] at h
   simp only [size_zero,inn_zero,out_zero,card_empty,he] at h
+  unfold pts
+  omega
+
+/-- The order row on any subset of the alphabet. -/
+def rankRow (A : Stair5) (I : Finset Dir) (a : ℕ) (u : V5) : ℤ :=
+  let D := I ∩ miss A u
+  (min a D.card : ℕ) - (↑(if D.card < a then (I \ supp u).card else
+    if D.card = a then (D \ supp u).card else 0) : ℤ)
+
+theorem marked_card (A : Stair5) (I : Finset Dir) (a : ℕ) (u : V5) :
+    let D := I ∩ miss A u;
+    #(I.filter (markIn I A a u)) = (if D.card < a then (I \ supp u).card else
+      if D.card = a then (D \ supp u).card else 0) := by
+  let D := I ∩ miss A u
+  have eq : I.filter (markIn I A a u) =
+      (if D.card < a then I \ supp u else if D.card = a then D \ supp u else ∅) := by
+    ext i
+    change i ∈ I.filter (fun j => u j = 0 ∧ #(D.erase j) < a) ↔ _
+    by_cases h : i ∈ D
+    · have hI := (mem_inter.mp h).1
+      rw [mem_filter,card_erase_of_mem h]
+      have hpos := card_pos.mpr (show D.Nonempty from ⟨i,h⟩)
+      split_ifs <;> simp [hI,h] <;> omega
+    · rw [mem_filter,erase_eq_of_notMem h]
+      split_ifs <;> simp [h] <;> omega
+  rw [eq]
+  dsimp only
+  unfold D
+  split_ifs <;> rfl
+
+theorem rank_subset_bound (hA : ∀ u, u ∈ A.T ↔ S.Can (upN σ u))
+    (I : Finset Dir) (a : ℕ) (ha : 0 < a) :
+    (I.card : ℤ) ≤ ∑ u ∈ pts A, rankRow A I a u := by
+  have hr := rank_subset_total I hA a
+  simp only [marked_card] at hr
+  have hb : (0 : ℤ) ≤ ∑ u ∈ A.T, rankRow A I a u := by
+    simp only [rankRow,sum_sub_distrib,← Nat.cast_sum]
+    exact sub_nonneg.mpr (Int.ofNat_le.mpr hr)
+  have he : rankRow A I a 0 = -(I.card : ℤ) := by
+    have hz : supp (0 : V5) = ∅ := by ext; simp
+    simp [rankRow,hz,ha]
+  rw [← sum_erase_add _ _ A.zero,he] at hb
   unfold pts
   omega
 

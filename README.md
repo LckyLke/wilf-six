@@ -6,7 +6,7 @@ This is a work in progress. The Lean library proves the ranges below
 and reduces the general statement for $e\le 6$ to two remaining cases.
 The [computer-assisted argument](research/r46/PROOF.md) covers the remaining
 cases separately. Its finite checks run in Python and have yet to be
-formalized in Lean.
+formalized in Lean. See the [formalization boundary](STATUS.md) for the exact statements and checks.
 
 Let $S$ be a numerical semigroup of embedding dimension $e$,
 multiplicity $m$ and conductor $c$. Write $L=S\cap[0,c)$.
@@ -61,7 +61,7 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 18 results. The only permitted axioms are
+`#print axioms` on 26 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 The coefficients are integer literals. The finite comparisons use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)

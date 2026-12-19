@@ -19,6 +19,14 @@ theorems=(
   Wilf.NumSgp.wilf_le_five
   Wilf.wilf_five_plain
   Wilf.Six.rank_bound
+  Wilf.Six.rank_subset_bound
+  Wilf.Six.profile_cap
+  Wilf.Six.heavy_terminal
+  Wilf.Six.heavy_miss
+  Wilf.Six.small_depth
+  Wilf.Six.integer_local
+  Wilf.Six.close_rows
+  Wilf.Six.plain_of_coverage
   Wilf.Six.of_pairs
   Wilf.Six.three_low
   Wilf.Six.four_low
