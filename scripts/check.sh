@@ -20,6 +20,18 @@ theorems=(
   Wilf.wilf_five_plain
   Wilf.Six.rank_bound
   Wilf.Six.rank_subset_bound
+  Wilf.Six.plane_bound
+  Wilf.Six.face_count
+  Wilf.Six.label_edge
+  Wilf.Six.label_height
+  Wilf.Six.label_missing
+  Wilf.Six.position_eq
+  Wilf.Six.old_eq
+  Wilf.Six.height_bound
+  Wilf.Six.fresh_eq
+  Wilf.Six.rise
+  Wilf.Six.transport
+  Wilf.Six.arrival_new
   Wilf.Six.profile_cap
   Wilf.Six.heavy_terminal
   Wilf.Six.heavy_miss

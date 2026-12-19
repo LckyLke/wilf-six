@@ -61,7 +61,7 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 26 results. The only permitted axioms are
+`#print axioms` on 38 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 The coefficients are integer literals. The finite comparisons use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)

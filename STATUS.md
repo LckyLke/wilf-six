@@ -37,6 +37,13 @@ of a program.
   actual canonical words. It counts large letters with repetitions.
 * [Rank](Wilf/Six/Rank.lean) proves the rank row for any subset of the
   directions and any positive rank.
+* [Plane](Wilf/Six/Plane.lean) bounds the number of corners of
+  two-dimensional slices.
+* [Labels](Wilf/Six/Labels.lean) and [Lines](Wilf/Six/Lines.lean)
+  prove counting identities for fixed supports and letter directions,
+  including bounds on heights and missing letters.
+* [Cuts](Wilf/Six/Cuts.lean) transports nonnegative edge weights across
+  simultaneous restrictions on height and missing directions.
 * [Local](Wilf/Six/Local.lean) proves the integer estimate with arbitrary
   scale and number of tangent levels. The proof uses the distinct residues
   and the exact sum of the line multiplicities.
@@ -57,9 +64,10 @@ separate set of bounded comparisons and then 566 certificates for the
 two hardest intervals. Its checks pass independently of the Lean build.
 
 For these data to discharge the two coverage premises in Lean, the
-development still needs proofs for the remaining labeled rows, the short
-sumset calculation, sound reduction under the permutations used by the
-checker, and validation of the integer comparisons and interval coverage.
+individual counting bounds must be assembled with the signed coefficients
+used by the checker. The short sumset calculation, soundness of the
+permutation reductions, integer comparisons and interval coverage still
+require formal proofs.
 The Lean and Python partitions have to be joined explicitly. In particular
 the extra multiplicities 161–163 for support size 3 and 267–304 for
 support size 4 use the earlier comparisons.
@@ -71,5 +79,6 @@ compares only `Wilf.wilf_six_range_plain`. Its statement uses Mathlib
 definitions. The final hypothesis states that the set has at most five
 generators, the multiplicity is at most 21 or at least 305, or the
 conductor is at most twice the multiplicity. The solution passed the
-default Lean kernel comparison on local exports. This is a local check
-and carries no registry status.
+default Lean kernel comparison on local exports. The pinned con-ron
+checker accepted all 19,411 exported declarations. These local checks
+carry no registry status.
