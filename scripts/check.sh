@@ -39,6 +39,26 @@ theorems=(
   Wilf.Six.integer_local
   Wilf.Six.close_rows
   Wilf.Six.plain_of_coverage
+  Wilf.Six.face_family
+  Wilf.Six.in_domain
+  Wilf.Six.InDomain.rename
+  Wilf.Six.local_orbits
+  Wilf.Six.Interval.sound
+  Wilf.Six.plain_of_tables
+  Wilf.Six.short_card
+  Wilf.Six.short_large
+  Wilf.Six.ShortCheck.exclude
+  Wilf.Six.ShortCheck.row
+  Wilf.Six.Sumset.count_eq
+  Wilf.Six.Sumset.normalize
+  Wilf.Six.Sumset.scan_sound
+  Wilf.Six.short_check
+  Wilf.Six.short_exclusion
+  Wilf.Six.short_row
+  Wilf.Six.long_word
+  Wilf.Six.light_exists
+  Wilf.Six.six_of_tables
+  Wilf.NumSgp.conductor_six
   Wilf.Six.of_pairs
   Wilf.Six.three_low
   Wilf.Six.four_low

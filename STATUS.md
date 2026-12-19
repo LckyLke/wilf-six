@@ -56,21 +56,69 @@ upper bounds for its length plus remaining height.
 | At most 163 | 54 | 28 | 15 | 15 |
 | From 164 through 304 | 101 | 51 | 27 | 15 |
 
+## Labeled profiles and short words
+
+[Domain](Wilf/Six/Domain.lean) proves that a counterexample gives a
+downward closed family of nonempty supports containing the five
+singletons. Each word satisfies the predicate `InDomain` with the
+chosen endpoint, height cap and set of light letters.
+[Permute](Wilf/Six/Permute.lean) transports that predicate under any
+permutation of the five letters.
+
+[Sumset](Wilf/Six/Sumset.lean) proves `ShortCheck` and both consequences
+used by the computer-assisted argument. This includes the bound of 47
+on the number of short nonzero words for $m\le56$. When $m\ge41$ the
+staircase contains a word of length at least four. In particular
+$c\ge3m+5$ and the set of light letters for $p=3$ is nonempty.
+
+* [Normalize](Wilf/Six/Sumset/Normalize.lean) selects a pair giving the
+  least positive divisor after translation and multiplication by a unit.
+* [Cube](Wilf/Six/Sumset/Cube.lean) cubes a polynomial evaluated at
+  512. Reduction modulo $512^m-1$ wraps exponents modulo $m$. Each digit
+  counts ordered triples, of which there are only 216 in total.
+* [Digits](Wilf/Six/Sumset/Digits.lean) proves that adding 255 to each
+  nine-bit digit sets its high bit exactly when that digit is nonzero.
+  Masking, dividing by 256 and taking the remainder modulo 511 counts
+  these bits without overflow.
+* [Sound](Wilf/Six/Sumset/Sound.lean) proves that the four loops of
+  [Scan](Wilf/Six/Sumset/Scan.lean) cover the normalized sets. Four
+  separate modules starting at 41, 47, 51 and 54 check all 16 moduli
+  using `decide +kernel`.
+
 ## What remains outside the kernel
 
-The [computer-assisted argument](research/r46/PROOF.md) partitions
-multiplicities differently. It uses a large certificate from 299, a
-separate set of bounded comparisons and then 566 certificates for the
-two hardest intervals. Its checks pass independently of the Lean build.
+The more specific sufficient condition in [Sumset](Wilf/Six/Sumset.lean)
+is
 
-For these data to discharge the two coverage premises in Lean, the
-individual counting bounds must be assembled with the signed coefficients
-used by the checker. The short sumset calculation, soundness of the
-permutation reductions, integer comparisons and interval coverage still
-require formal proofs.
-The Lean and Python partitions have to be joined explicitly. In particular
-the extra multiplicities 161–163 for support size 3 and 267–304 for
-support size 4 use the earlier comparisons.
+```lean
+Wilf.Six.Table 3 22 163 →
+Wilf.Six.Table 4 57 304 →
+Wilf.StatementCheck.Plain 6
+```
+
+[Intervals](Wilf/Six/Intervals.lean) proves this method sound for
+profiles of a hypothetical counterexample. An interval needs an aggregate
+row bound (`Interval.Rows`), together with local inequalities and strictly
+positive endpoint comparisons (`Interval.Tests`). The proof handles either
+sign of the affine slope. The definitions contain no oracle or reference
+to Python.
+
+The [integer verifier](research/r46/verify.py) separately checks the
+566 certificates in the [written proof](research/r46/PROOF.md). It
+also reruns the support-size certificates for the extra ranges in this
+Lean reduction, recomputing the allowed lengths at the new endpoints.
+
+| Support size | Extra multiplicities | Profiles | Minimum local gap |
+| --- | --- | ---: | ---: |
+| 3 | 161–163 | 9,859 | 59,999,997 |
+| 4 | 267–304 | 37,728 | 57,357,679 |
+
+We still need to construct the two tables in Lean. In particular, the
+individual counting inequalities must be assembled with the signed
+multipliers, the prices must be checked on the bounded domains, and
+the orbits and intervals must cover every required family and choice
+of light letters. Invariance of a concrete weighted price under its
+stabilizer is a separate premise of `local_orbits`.
 
 ## Comparison target
 

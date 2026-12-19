@@ -43,6 +43,19 @@ def previous():
                 flush=True,
             )
 
+    # The formal reduction uses slightly different endpoints.
+    # Reuse the same prices, recomputing the domain from each new upper bound.
+    for p, lo, hi in [(3, 161, 163), (4, 267, 304)]:
+        data = json.loads((r45 / f"s{p}.json").read_text())
+        need(data["m0"] == lo and data["p"] == p)
+        data["m1"] = hi
+        profiles, least, G, B, caps = bounded(**data)
+        need(G * lo > B and G * hi > B and least >= 0)
+        print(
+            "Lean reduction, p, first m, last m, profiles, min gap, caps",
+            p, lo, hi, profiles, least, caps, flush=True,
+        )
+
 
 def subsets(L):
     for i in range(len(L) + 1):

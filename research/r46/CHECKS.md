@@ -85,10 +85,12 @@ argument. The main Lean build is independent of them.
 * [Split.lean](Split.lean) checks six lemmas on the weight bounds,
   the filtered injection and the endpoint implication.
 
-The construction of the labeled profiles from semigroups, the full
-collection of counting rows, the reduction to the finite comparisons
-and the correctness of the Python programs require review in addition
-to the Lean files.
+The [main library](../../STATUS.md) additionally checks the profile
+restrictions, relabeling and short sumset estimate. The Python verifier
+also applies the round 45 prices to the extra intervals 161–163 and
+267–304 in the formal reduction. It recomputes all length bounds
+and local comparisons for those intervals. Construction and verification
+of the full tables in Lean remain open.
 
 ## Optional search
 

@@ -15,7 +15,7 @@ def need(p, *args):
 
 
 def check(n, K, J, X, weights, p, m0, m1, case=None):
-    need(n==5 and p in range(1,6) and 19 <= m0 <= m1 == 298)
+    need(n==5 and p in range(1,6) and 19 <= m0 <= m1 <= 304)
     need((case in (1,2,3) and p==2) or (case is None and p!=2))
     need(type(n) is int and type(K) is int and type(J) is int)
     need(n >= 2 and K > n and J >= 2)

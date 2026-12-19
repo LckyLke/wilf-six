@@ -5,8 +5,8 @@
 This is a work in progress. The Lean library proves the ranges below
 and reduces the general statement for $e\le 6$ to two remaining cases.
 The [computer-assisted argument](research/r46/PROOF.md) covers the remaining
-cases separately. Its finite checks run in Python and have yet to be
-formalized in Lean. See the [formalization boundary](STATUS.md) for the exact statements and checks.
+cases separately. The local prices and coverage of the certificate tables still
+rely on a separate Python verification. See the [formalization boundary](STATUS.md) for the exact statements and checks.
 
 Let $S$ be a numerical semigroup of embedding dimension $e$,
 multiplicity $m$ and conductor $c$. Write $L=S\cap[0,c)$.
@@ -29,6 +29,8 @@ No upper bound on the conductor, genus or word length is assumed.
 | `Wilf.NumSgp.wilf_le_five` | Every $e\le5$ |
 | `Wilf.NumSgp.wilf_six_small` | $e=6$ and $m\le21$ |
 | `Wilf.NumSgp.wilf_six_bound` | $e=6$ and $m\ge305$, including the quantitative estimate |
+| [Wilf.Six.short_check](Wilf/Six/Sumset.lean) | For any six residues modulo $41 \le m \le 56$, their triple sums miss a residue and have size at most 48 |
+| `Wilf.NumSgp.conductor_six` | $e=6$ and $m\ge41$ imply $c\ge3m+5$ |
 | `Wilf.NumSgp.wilf_six_strict` | $e=6$ and $m\ge309$ |
 | [Wilf.wilf_six_range_plain](Wilf/WilfSixRange.lean) | Generating sets of size at most six with the indicated range hypothesis |
 | [Wilf.wilf_six_plain_iff_remaining](Wilf/Six/Reduction.lean) | Exact equivalence between the unrestricted target and the two remaining cases |
@@ -61,12 +63,13 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 38 results. The only permitted axioms are
+`#print axioms` on 58 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 The coefficients are integer literals. The finite comparisons use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)
 extends the comparisons to every word length by induction.
-The eight certificate modules can compile concurrently. Use
+The eight coefficient modules and four sumset scans check many
+separate finite comparisons. Use
 `LEAN_NUM_THREADS=2 ./scripts/check.sh` to reduce concurrent work.
 
 The separate [research checks](research/r46/CHECKS.md) can be run with
@@ -98,6 +101,14 @@ do not import any result of that program.
 5. [Segments](Wilf/Six/Segments.lean) groups the local checks by support
    size and length. [Reduction](Wilf/Six/Reduction.lean) applies them and
    identifies the exact remaining proposition.
+6. [Domain](Wilf/Six/Domain.lean) and [Permute](Wilf/Six/Permute.lean)
+   prove the restrictions on labeled profiles and their behavior under
+   relabeling. [Intervals](Wilf/Six/Intervals.lean) reduces the use of
+   any such certificate to its row inequality, two endpoint tests and
+   bounded pointwise comparisons.
+7. [Sumset](Wilf/Six/Sumset.lean) proves both applications of the short
+   sumset bound. Its theorem `six_of_tables` states the two table
+   obligations as explicit hypotheses.
 
 The library builds on [wilf-five](https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d)
 and [wilf-four](https://github.com/LckyLke/wilf-four).

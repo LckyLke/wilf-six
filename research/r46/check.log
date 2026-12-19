@@ -8,6 +8,8 @@ Round 45, class, first m, last m, profiles s2-3 19 298 10108
 Round 45, class, first m, last m, profiles s3 161 298 30167
 Round 45, class, first m, last m, profiles s4 267 298 35974
 Round 45, class, first m, last m, profiles s5 19 298 36849
+Lean reduction, p, first m, last m, profiles, min gap, caps 3 161 163 9859 59999997 [54, 28, 15]
+Lean reduction, p, first m, last m, profiles, min gap, caps 4 267 304 37728 57357679 [101, 51, 27, 15]
 Short sumset check passed on 2981086 normalized sets.
 class certificates profiles min_local_gap
 6 1 2341 59985000
