@@ -85,7 +85,7 @@ $c\ge3m+5$ and the set of light letters for $p=3$ is nonempty.
   separate modules starting at 41, 47, 51 and 54 check all 16 moduli
   using `decide +kernel`.
 
-## What remains outside the kernel
+## Interval checks
 
 A sufficient condition in [Sumset](Wilf/Six/Triple.lean)
 is
@@ -122,20 +122,48 @@ The kernel recomputes the sum of squares, constant term and endpoint
 gains from these literals. The theorem `Entry.tests` connects them with
 the actual cost of an interval, given a local comparison.
 
-The remaining sufficient condition, `Wilf.Six.six_of_assembly`, is
+## Support and interval coverage
+
+* [Walk](Wilf/Six/Orbits/Walk.lean) processes each support after its
+  proper subsets. Its soundness proof includes every actual family.
+* [Data](Wilf/Six/Orbits/Data.lean) contains untrusted hints for finding
+  a representative. [Transport](Wilf/Six/Orbits/Transport.lean) proves
+  that an accepted hint induces a permutation of letters with exactly
+  the required action on all 32 subsets. [Check](Wilf/Six/Orbits/Check.lean)
+  checks the traversal and proves that the list of representative keys
+  has cardinality 145. The proof does not require the keys to be a
+  minimal list of orbit representatives.
+* Each record carries a 32-bit mask denoting the light-letter subsets
+  for which it requests a price proof. [Windows](Wilf/Six/Orbits/Windows.lean)
+  takes the union of these masks at every required multiplicity. For
+  $p=3$ and $m\ge41$, the empty subset is excluded by the short sumset
+  theorem. [All](Wilf/Six/Orbits/All.lean) checks that the union contains
+  all required bits. The two support-size records apply to any family
+  of the stated support size.
+
+## What remains outside the kernel
+
+The latest sufficient condition is proved in
+[Prices](Wilf/Six/Prices.lean).
 
 ```lean
-Wilf.Six.AssemblyFor Wilf.Six.Listed 3 22 163 →
-Wilf.Six.AssemblyFor Wilf.Six.Listed 4 57 304 →
-Wilf.StatementCheck.Plain 6
+Wilf.Six.six_of_prices :
+  Wilf.Six.Prices 3 → Wilf.Six.Prices 4 → Wilf.StatementCheck.Plain 6
 ```
 
-We still need to construct those two proofs in Lean. In particular, the
-individual counting inequalities must be assembled with the signed
-multipliers, the prices must be checked on the bounded domains, and
-the orbits and intervals must cover every required family and choice
-of light letters. Invariance of a concrete weighted price under its
-stabilizer is a separate premise of `local_orbits`.
+Each set bit requires a proof for that light-letter subset. A witness
+must supply a relabeling and a single price function with two properties.
+
+1. Its sum on the actual words is bounded below by the mass multiplier
+   times $m-1$ plus the specified constant. This requires assembling the
+   counting inequalities with the signed coefficients.
+2. On every allowed labeled profile the same price is at most the
+   available cost. This requires formal checks of the local inequalities,
+   including any symmetry used to reduce their number.
+
+The Python checker performs the numerical comparisons. None of its
+results is imported as a proof. In particular `Prices 3` and `Prices 4`
+remain hypotheses, even though a matching interval record is now guaranteed.
 
 ## Comparison target
 

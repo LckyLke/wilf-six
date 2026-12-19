@@ -21,6 +21,8 @@ structure Entry where
   tangents : List ℕ
   mass : ℤ
   terms : List (ℤ × ℤ)
+  /-- Bit x requests a proof for the light-letter subset encoded by x. -/
+  palette : ℕ
 
 namespace Entry
 

@@ -61,6 +61,13 @@ theorems=(
   Wilf.Six.Entry.tests
   Wilf.Six.listed_ok
   Wilf.Six.six_of_assembly
+  Wilf.Six.Orbits.walk_sound
+  Wilf.Six.Orbits.transport_code
+  Wilf.Six.orbit_coverage
+  Wilf.Six.six_of_representatives
+  Wilf.Six.Orbits.select
+  Wilf.Six.Prices.representatives_ok
+  Wilf.Six.six_of_prices
   Wilf.NumSgp.conductor_six
   Wilf.Six.of_pairs
   Wilf.Six.three_low

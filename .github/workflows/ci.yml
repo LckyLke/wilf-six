@@ -28,4 +28,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -B scripts/entries.py --check
+      - run: python3 -B scripts/orbits.py --check
       - run: python3 -B research/r46/verify.py

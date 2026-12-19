@@ -5,8 +5,9 @@
 This is a work in progress. The Lean library proves the ranges below
 and reduces the general statement for $e\le 6$ to two remaining cases.
 The [computer-assisted argument](research/r46/PROOF.md) covers the remaining
-cases separately. The local prices and coverage of the certificate tables still
-rely on a separate Python verification. See the [formalization boundary](STATUS.md) for the exact statements and checks.
+cases separately. Lean checks support and interval coverage. The weighted
+row sums and pointwise price comparisons for these tables still require
+a Lean proof. See the [formalization boundary](STATUS.md) for the exact statements and checks.
 
 Let $S$ be a numerical semigroup of embedding dimension $e$,
 multiplicity $m$ and conductor $c$. Write $L=S\cap[0,c)$.
@@ -63,7 +64,7 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 61 results. The only permitted axioms are
+`#print axioms` on 68 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 The coefficients are integer literals. The finite comparisons use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)
@@ -76,6 +77,7 @@ The separate [research checks](research/r46/CHECKS.md) can be run with
 
 ```sh
 python3 -B scripts/entries.py --check
+python3 -B scripts/orbits.py --check
 python3 -B research/r46/verify.py
 ./research/r46/check_lean.sh
 ```
@@ -111,9 +113,14 @@ do not import any result of that program.
    sumset bound. Its theorem `six_of_tables` states the two table
    obligations as explicit hypotheses.
 8. [Endpoint](Wilf/Six/Endpoint.lean) and [Entries](Wilf/Six/Entries.lean)
-   prove both endpoint comparisons for all 568 records. The remaining
-   obligations of `six_of_assembly` are to select a record in every case
-   and prove its row bound and local inequalities.
+   prove both endpoint comparisons for all 568 records.
+9. [Representatives](Wilf/Six/Representatives.lean) reduces support
+   families to 145 representatives. [Windows](Wilf/Six/Orbits/Windows.lean)
+   and [All](Wilf/Six/Orbits/All.lean) verify interval coverage for each
+   required choice of light letters.
+10. [Prices](Wilf/Six/Prices.lean) reduces the remaining goal to the
+    aggregate row bounds and the pointwise price comparisons. Both
+    premises of `six_of_prices` are open.
 
 The library builds on [wilf-five](https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d)
 and [wilf-four](https://github.com/LckyLke/wilf-four).
