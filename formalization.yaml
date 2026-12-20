@@ -1,0 +1,101 @@
+version: "v0.4"
+
+project:
+  name: "Wilf’s inequality through embedding dimension six"
+  description: >-
+    Let S be a numerical semigroup of embedding dimension e and conductor c.
+    Let L be the set of its elements strictly below c. This project proves
+    Wilf’s inequality c ≤ e |L| for e ≤ 6. The proof in dimension six uses
+    canonical Apéry factorizations, a bound on triple sums and a finite
+    family of integer inequalities verified in the Lean kernel. The
+    comparison statement uses only Lean and Mathlib definitions. It covers
+    every generating set A of at most six natural numbers and uses the
+    actual cardinality of A.
+  authors: ["Luke Friedrichs"]
+  responsible_maintainers: ["Luke Friedrichs"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [20M14, 11D07]
+
+sources:
+  - title: "Wilf’s inequality for every numerical semigroup of embedding dimension six"
+    authors: ["Luke Friedrichs"]
+    type: original-proof
+    relationship: other
+    note: >-
+      The contribution claimed here is the full case of embedding dimension
+      six, presented in this formalization. Its proof uses signed
+      charges on the edges of the canonical Apéry words, a short-sumset
+      bound and a system of local certificates.
+      The mathematical work and Lean implementation were AI-assisted.
+  - title: "A Circle-of-Lights Algorithm for the Money-Changing Problem"
+    authors: ["Herbert S. Wilf"]
+    type: paper
+    id: "doi:10.2307/2320864"
+    relationship: other
+    note: >-
+      Wilf poses the general question. This project addresses the case of
+      six generators and combines it with results in lower dimensions.
+      Wilf's paper does not supply the argument for dimension six.
+  - title: "A graph-theoretic approach to Wilf’s conjecture"
+    authors: ["Shalom Eliahou"]
+    type: paper
+    id: "arXiv:1909.03699"
+    relationship: other
+    note: >-
+      Wilf/ThreeE.lean is a reused formalization of Eliahou's theorem for
+      m ≤ 3e. It supplies the auxiliary range m ≤ 18 when e = 6. The proof
+      for larger multiplicities and the argument through six generators
+      are developed in this project.
+  - title: "An asymptotic result concerning a question of Wilf"
+    authors: ["Alex Zhai"]
+    type: paper
+    id: "arXiv:1111.2779"
+    relationship: background
+    note: "Apéry sets and downward closed sets of exponent vectors."
+
+related_formalizations:
+  - id: "https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d"
+    relationship: builds-on
+    note: >-
+      The five-generator library supplies the smaller dimensions and
+      dimension-independent lemmas about Apéry sets and staircases.
+
+status:
+  scope: >-
+    The theorem Wilf.wilf_six_plain has no multiplicity or conductor range
+    restriction. Wilf.NumSgp.wilf_le_six and Wilf.NumSgp.wilf_six express
+    the result in terms of embedding dimension. The general conjecture
+    in unbounded embedding dimension is outside the scope of the result.
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        AI assisted with the mathematical argument, numerical exploration,
+        coefficient search and Lean implementation. The kernel checks the
+        global counting inequalities, coverage, interval endpoints and the
+        local inequalities for all 568 records. The proof uses 4,544
+        block reductions by decide +kernel and a proof covering longer
+        words. The proof assumes no solver or evaluator output.
+      prompting_notes: >-
+        The author directed the project and requested a self-contained
+        proof and an independent Mathlib statement.
+  notes: >-
+    A complete model history for the earlier research and reused code is unavailable.
+
+fidelity:
+  divergences: >-
+    The statement allows redundant generators and uses the actual cardinality
+    of the generating set. A minimal generating set recovers the conjectured
+    coefficient exactly.
+
+review:
+  status: unchecked
+  notes: "Independent mathematical review is pending."
+
+acknowledgements: "Lean 4, Mathlib and the earlier wilf-four and wilf-five projects."

@@ -208,6 +208,25 @@ The small-multiplicity argument is based on
 AI assistance was used for the mathematics, coefficient search, Lean code
 and verification tooling. Independent mathematical review is welcome.
 
-The [Palomar branch](https://github.com/LckyLke/wilf-six/tree/palomar)
-adds the standalone comparison statement and metadata. The main branch
-contains the proof library and its tests.
+## Palomar comparison
+
+The single target is `Wilf.wilf_six_plain`. [Challenge](Challenge.lean)
+states it using only Mathlib. The intentional `sorry` in that file
+marks the comparison problem. [Solution](Solution.lean) imports the
+proof library. Neither the solution nor its dependencies import the
+challenge. The [configuration](comparator.json) permits only the
+three standard axioms used by the theorem.
+
+After `./scripts/check.sh`, the following diagnostic imports the two
+modules in separate Lean environments and compares the declared
+types, including binder names and annotations.
+
+```sh
+lake env lean --run scripts/TestStatement.lean
+```
+
+For a full export comparison with the Lean kernel, run
+`lake comparator --config comparator.json` with Bubblewrap available.
+This step can take substantially longer than the parallel library build.
+The [metadata](formalization.yaml) describes the proposed original
+contribution and the reused results. Independent review is pending.
