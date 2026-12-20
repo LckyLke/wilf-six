@@ -1,4 +1,7 @@
-import Wilf.Six.Charge.Evaluate
+module
+
+public import Wilf.Six.Charge.Evaluate
+meta import Wilf.Six.Charge.Evaluate
 
 /-!
 Run the actual Lean Boolean on the proposed plans. Exits unsuccessfully
@@ -8,7 +11,7 @@ proof library. Evaluation is separate from kernel reduction.
 
 open Wilf.Six.Charge
 
-def main (args : List String) : IO Unit := do
+public def main (args : List String) : IO Unit := do
   let start := (args[0]?.getD "0").toNat!
   let count := (args[1]?.getD "568").toNat!
   if count = 0 || start + count > records.length then

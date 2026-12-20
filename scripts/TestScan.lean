@@ -1,6 +1,9 @@
-import Wilf.Six.Charge.Evaluate
+module
+
+public import Wilf.Six.Charge.Evaluate
+meta import Wilf.Six.Charge.Evaluate
 open Wilf.Six.Charge
-def main : IO Unit := do
+public def main : IO Unit := do
   let some ((e,f),c) := records.head? | throw (IO.userError "missing first record")
   let r : Record := ((e,f),c)
   unless Scan.run r do throw (IO.userError "positive control failed")
