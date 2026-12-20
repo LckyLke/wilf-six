@@ -1,15 +1,17 @@
-# Formalization boundary
+# What the Lean kernel checks
 
-The Lean library contains no proof of the unqualified declaration
-`Wilf.wilf_six_plain`. The [independent statement](Wilf/Six/Statement.lean)
-defines `Plain k` with the actual cardinality of a generating set. The
-[reduction](Wilf/Six/Reduction.lean) proves both implications of
+[Wilf.wilf_six_plain](Wilf/WilfSixAll.lean) proves Wilf’s inequality
+for all cofinite additive submonoids of the natural numbers with a
+generating set of size at most six. There is no computational premise.
+The independent [statement](Wilf/Six/Statement.lean) defines `Plain k`
+with the actual cardinality of a generating set. The [reduction](Wilf/Six/Reduction.lean)
+proves both implications of
 
 ```lean
 Wilf.StatementCheck.Plain 6 ↔ Wilf.Six.Remaining
 ```
 
-The two remaining cases concern semigroups of embedding dimension six
+The two cases in `Remaining` concern semigroups of embedding dimension six
 with conductor strictly greater than twice the multiplicity. For the
 maximum support size 3 the interval is 22–163. For maximum support size 4
 the interval is 57–304. The support size refers to the canonical
@@ -27,7 +29,7 @@ Wilf.StatementCheck.Plain 6
 
 The two premises require witnesses. Each witness includes proofs of the
 weighted row bounds, the local comparison for every nonzero word and
-positivity of the combined lower bound. The recorded implications expose every outstanding hypothesis.
+positivity of the combined lower bound. The modules below construct these witnesses.
 
 * [Box](Wilf/Six/Box.lean) pairs complementary subwords, bounds their
   number using the Apéry columns and bounds the length plus maximum
@@ -176,57 +178,76 @@ only increase prefix credits. The kernel checks the resulting lists.
 by [packets.py](scripts/packets.py). [Records](Wilf/Six/Charge/Records.lean)
 proves that the data retain every header and frame in order.
 
-## Remaining kernel obligation
+## Closing the finite comparison
 
-The [final implication](Wilf/WilfSixCheck.lean) is sufficient for the
-unrestricted target, with no free parameters in its first premise.
-
-```lean
-open Wilf.Six.Charge in
-example (h : records.all Scan.check = true) : Wilf.StatementCheck.Plain 6 :=
-  Scan.six_of_scan h
-```
-
-The [Lean evaluator](scripts/Scan.lean) returned true on all 568
-records, using a function proved equal to the reference checker in
-[Evaluate](Wilf/Six/Charge/Evaluate.lean). The executable's result
-is recorded in [the log](research/r46/lean-evaluation.log). The
-independent [Python calculation](scripts/charges.py) tests all feasible
-masses and agrees on acceptance. Neither result enters the proof as
-an axiom. Proving the closed equality in the kernel remains open.
-
-[Blocks](Wilf/Six/Charge/Blocks.lean) splits each support into eight
-independent groups of four missing sets. [FirstRecord](Wilf/Six/Charge/FirstRecord.lean)
-proves `Scan.check Scan.firstRecord = true` in the kernel for the complete
-first certificate, file 6, index 0. Its nine supports produce 72 smaller
-reductions. The following implication is proved without any postulate
-about execution of the evaluator.
+[Complete](Wilf/Six/Charge/Complete.lean) proves the following statements.
+Both examples typecheck with `import Wilf`.
 
 ```lean
-open Wilf.Six.Charge in
-example (h : records.tail.all Scan.check = true) : Wilf.StatementCheck.Plain 6 :=
-  Scan.six_of_tail h
+open Wilf.Six.Charge
+example : records.all Scan.check = true := Grid.scan_verified
+example : Wilf.StatementCheck.Plain 6 := Grid.certified
 ```
 
-On the development machine a single unsplit trial was stopped when
-resident memory reached 10 GB. With split reductions the first record
-built in 410 seconds. Its 8,739 profiles before choosing a mass represent
-only a small part of the total. The 567 remaining records need a faster
-way to compute the margins in the kernel for practical checking.
+There are two ways to finish after `Grid.all_done`. The proof of
+`Grid.certified` uses [Sound](Wilf/Six/Charge/Sound.lean) to obtain the
+pointwise estimates directly. [Matches](Wilf/Six/Charge/Matches.lean)
+also derives the Boolean equality for the full [reference checker](Wilf/Six/Charge/Scan.lean).
+This lets one use the original implication `Scan.six_of_scan`.
 
-[Packed](Wilf/Six/Charge/Packed.lean) provides an alternative route.
-For each support, missing set and endpoint, encode the signed margins
-for six heights and 128 lengths as the coefficients of a polynomial
-evaluated at $2^{96}$. Set unused margins to zero. The [magnitude
-proof](Wilf/Six/Charge/Magnitude.lean) bounds every coefficient in
-absolute value by $2^{80}$. Adding $2^{95}$ to each coefficient then
-allows all sign tests by one mask, with no carries between positions.
-The [digit lemma](Wilf/Six/Charge/Lanes.lean) proves this implication.
-The remaining computational problem is to calculate those integers
-efficiently in the kernel. A proof of either the scalar equality
-or the packed equality suffices.
+### Why checking finitely many lengths suffices
 
-## Comparison target
+For a fixed support $X$, set of missing letters $M$ and height $h$,
+write $\ell$ for word length. The price tables have constant entries
+from index 16 onward. At length 17 both $\ell$ and its predecessor
+are in this region. [Stationary](Wilf/Six/Charge/Stationary.lean)
+shows that the relevant terms stabilize and the first-occurrence
+term vanishes. [StableData](Wilf/Six/Charge/StableData.lean) verifies
+the hypotheses for all 568 records, including nonnegativity of the
+old-letter rate on active supports.
+
+[Tail](Wilf/Six/Charge/Tail.lean) shows that the comparison at
+the minimum feasible mass for length 17 implies every required
+comparison with the same $X,M,h$ at greater lengths. It proves that
+shortening to 17 preserves admissibility when that step is needed.
+The remaining local comparisons suffice by `Scan.six_of_short`.
+
+### How the integer computation is checked
+
+For nonempty $X$, put $y=\ell-|X|$. All required lengths through 17
+fit into $0\le y\le16$. For each of six heights $0\le h\le5$ the
+coefficient at position $6y+h$ stores a signed margin. With $B=2^{96}$,
+[Grid](Wilf/Six/Charge/Grid.lean) evaluates the resulting polynomial at
+$B$. Its linearity allows [Rates](Wilf/Six/Charge/Rates.lean),
+[Fees](Wilf/Six/Charge/Fees.lean) and [Cost](Wilf/Six/Charge/Cost.lean)
+to compute many comparisons by integer arithmetic.
+
+[Margin](Wilf/Six/Charge/Margin.lean) identifies each coefficient
+with its scalar expression and bounds its absolute value by $2^{80}$.
+Adding $2^{95}$ to each coefficient puts it in $[0,B)$ and sets the
+high bit exactly for nonnegative margins. [Lanes](Wilf/Six/Charge/Lanes.lean)
+proves the digit argument. [Masks](Wilf/Six/Charge/Masks.lean) proves
+that every required position is selected. Extra positions can only
+make the test more restrictive.
+
+[Done](Wilf/Six/Charge/Done.lean) splits the 32 support masks into eight
+blocks of four. Each retained support is checked against every relevant
+missing set and mass endpoint. The [29 pages](Wilf/Six/Charge/Verified)
+contain $568\cdot8=4544$ reductions by `decide +kernel`. They prove
+completion on the ordered lists of entries, frames and packets.
+The final assembly uses the actual lists imported by the reduction.
+
+### Reproducibility
+
+`./scripts/check.sh` builds the proof and audits the declared axioms.
+[grid.py](scripts/grid.py) regenerates the proof declarations and
+checks the 34 precomputed cost tables and masks. The [regression test](scripts/TestGrid.lean)
+checks an accepted record and two corrupted variants in the kernel.
+The [executable run](research/r46/lean-evaluation.log) and the separate
+[integer verifier](scripts/charges.py) provide additional checks. Their
+outputs are never imported as hypotheses.
+
+## Earlier comparison with restricted multiplicity
 
 The [palomar-range branch](https://github.com/LckyLke/wilf-six/tree/bdcb45edfe4587fe55723253d4ef05fb314948a4)
 compares only `Wilf.wilf_six_range_plain`. Its statement uses Mathlib

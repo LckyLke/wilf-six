@@ -1,9 +1,9 @@
 # Checking the dimension-six draft
 
-Start with [the proof](PROOF.md). This is a computer-assisted argument
-with a written reduction and integer certificates. No end-to-end Lean
-theorem for arbitrary multiplicity in dimension six is claimed. The
-draft has not undergone independent mathematical review.
+This directory archives the [computer-assisted argument](PROOF.md)
+and its independent integer checks. The [Lean library](../../STATUS.md)
+now proves the theorem through embedding dimension six. The draft
+has not undergone independent mathematical review.
 
 ## Exact checks
 
@@ -92,7 +92,9 @@ also applies the round 45 prices to the extra intervals 161–163 and
 and local comparisons for those intervals. The [packet decoder](../../Wilf/Six/Charge/Packet.lean) now supplies
 concrete Lean plans. Their [global inequalities](../../Wilf/Six/Charge/Normalization.lean)
 are kernel-checked. All records passed the [Lean evaluator](lean-evaluation.log).
-Kernel reduction of the full local test remains open.
+[Complete.lean](../../Wilf/Six/Charge/Complete.lean) proves the full
+comparison in Lean using 4,544 kernel reductions and a uniform bound
+for the start of the constant price schedule.
 
 ## Optional search
 

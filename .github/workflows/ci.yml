@@ -20,6 +20,8 @@ jobs:
         run: lake exe cache get
       - name: Build and audit the proof
         run: ./scripts/check.sh
+      - name: Exercise the packed checker in the kernel
+        run: lake env lean scripts/TestGrid.lean
       - name: Test the Lean evaluator on valid and corrupted inputs
         run: lake env lean --run scripts/TestScan.lean
       - name: Check the auxiliary lemmas
@@ -33,5 +35,6 @@ jobs:
       - run: python3 -B scripts/orbits.py --check
       - run: python3 -B scripts/frames.py --check
       - run: python3 -B scripts/packets.py --check
+      - run: python3 -B scripts/grid.py --check
       - run: python3 -B scripts/charges.py
       - run: python3 -B research/r46/verify.py

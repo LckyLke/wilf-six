@@ -118,6 +118,51 @@ theorems=(
   Wilf.wilf_six_plain_iff_remaining
   Wilf.wilf_six_plain_of_scan
   Wilf.wilf_six_range_plain
+  Wilf.Six.Charge.Scan.tail_le
+  Wilf.Six.Charge.Scan.stable_all
+  Wilf.Six.Charge.Scan.six_of_short
+  Wilf.Six.Charge.Grid.total_eq
+  Wilf.Six.Charge.Grid.good_ok
+  Wilf.Six.Charge.Grid.done_short
+  Wilf.Six.Charge.Grid.of_complete
+  Wilf.Six.Charge.Grid.all_scalar_of
+  Wilf.Six.Charge.Grid.all_checked
+  Wilf.Six.Charge.Grid.all_done
+  Wilf.Six.Charge.Grid.scan_verified
+  Wilf.Six.Charge.Grid.certified
+  Wilf.Six.Charge.Scan.tail_checked
+  Wilf.Six.Charge.Grid.page0
+  Wilf.Six.Charge.Grid.page1
+  Wilf.Six.Charge.Grid.page2
+  Wilf.Six.Charge.Grid.page3
+  Wilf.Six.Charge.Grid.page4
+  Wilf.Six.Charge.Grid.page5
+  Wilf.Six.Charge.Grid.page6
+  Wilf.Six.Charge.Grid.page7
+  Wilf.Six.Charge.Grid.page8
+  Wilf.Six.Charge.Grid.page9
+  Wilf.Six.Charge.Grid.page10
+  Wilf.Six.Charge.Grid.page11
+  Wilf.Six.Charge.Grid.page12
+  Wilf.Six.Charge.Grid.page13
+  Wilf.Six.Charge.Grid.page14
+  Wilf.Six.Charge.Grid.page15
+  Wilf.Six.Charge.Grid.page16
+  Wilf.Six.Charge.Grid.page17
+  Wilf.Six.Charge.Grid.page18
+  Wilf.Six.Charge.Grid.page19
+  Wilf.Six.Charge.Grid.page20
+  Wilf.Six.Charge.Grid.page21
+  Wilf.Six.Charge.Grid.page22
+  Wilf.Six.Charge.Grid.page23
+  Wilf.Six.Charge.Grid.page24
+  Wilf.Six.Charge.Grid.page25
+  Wilf.Six.Charge.Grid.page26
+  Wilf.Six.Charge.Grid.page27
+  Wilf.Six.Charge.Grid.page28
+  Wilf.NumSgp.wilf_six
+  Wilf.NumSgp.wilf_le_six
+  Wilf.wilf_six_plain
 )
 {
   echo 'import Wilf'

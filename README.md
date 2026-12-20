@@ -2,29 +2,47 @@
 
 **Luke Friedrichs** · Lean 4.36.0 · Apache-2.0
 
-**Status.** The proof for all $e\le6$ has been reduced in Lean to
-one explicit Boolean equality. All 568 records returned `true` when
-evaluated in Lean. The first record also passed full kernel reduction.
-The local comparisons for the other 567 still require a kernel proof.
-The [formalization boundary](STATUS.md) distinguishes the established
-ranges from the [computer-assisted argument](research/r46/PROOF.md).
+The [main theorem](Wilf/WilfSixAll.lean) proves Wilf’s inequality
+for every numerical semigroup of embedding dimension $e\le 6$.
+Writing $c$ for its conductor and $L=S\cap[0,c)$, the conclusion is
+$c\le e|L|$. There is no restriction on the multiplicity $m$ or the genus.
 
 ```lean
 import Wilf
-open Wilf.Six.Charge
 
-#check Wilf.wilf_six_plain_of_scan
-#check Scan.six_of_tail
--- The remaining sufficient condition is records.tail.all Scan.check = true.
+#check Wilf.NumSgp.wilf_le_six
+#check Wilf.NumSgp.wilf_six
+#print axioms Wilf.wilf_six_plain
 ```
 
-Let $S$ be a numerical semigroup of embedding dimension $e$,
-multiplicity $m$ and conductor $c$. Write $L=S\cap[0,c)$.
-Wilf’s inequality asks whether $c\le e|L|$.
+## Statement in Mathlib vocabulary
 
-## What Lean proves
+The public statement below also accepts generating sets with redundant
+elements. The multiplicative factor is the actual cardinality of the set.
+Choosing the set of primitive elements recovers the conjectured coefficient.
+[Statement.lean](Wilf/Six/Statement.lean) formalizes this equivalence.
 
-The [main results](Wilf/Six/Reduction.lean) include
+```lean
+import Wilf
+
+open Classical in
+example (A : Finset ℕ) (hA : A.card ≤ 6)
+    (hfin : ((AddSubmonoid.closure (A : Set ℕ) : Set ℕ)ᶜ).Finite) (c : ℕ)
+    (hc : IsLeast {c : ℕ | ∀ n, c ≤ n → n ∈ AddSubmonoid.closure (A : Set ℕ)} c) :
+    c ≤ A.card * ((Finset.range c).filter fun x => x ∈ AddSubmonoid.closure (A : Set ℕ)).card :=
+  Wilf.wilf_six_plain A hA hfin c hc
+```
+
+[Complete.lean](Wilf/Six/Charge/Complete.lean) combines all 568 records.
+It proves both the closed equality `Grid.scan_verified` for the original
+checker and the unconditional result `Grid.certified`. The proof uses
+ordinary Lean kernel reduction for the finite arithmetic. No external
+solver or evaluator output is assumed. The [verification notes](STATUS.md)
+explain how the local checks imply the result for all word lengths.
+
+## Additional results
+
+The [quantitative results](Wilf/Six/Reduction.lean) include
 
 $$
 e=6,\quad m\ge305\quad\Longrightarrow\quad
@@ -36,6 +54,8 @@ No upper bound on the conductor, genus or word length is assumed.
 
 | Theorem | Scope |
 | --- | --- |
+| [Wilf.NumSgp.wilf_le_six](Wilf/WilfSixAll.lean) | Every $e\le6$ |
+| [Wilf.NumSgp.wilf_six](Wilf/WilfSixAll.lean) | Every $e=6$ |
 | `Wilf.NumSgp.wilf_le_five` | Every $e\le5$ |
 | `Wilf.NumSgp.wilf_six_small` | $e=6$ and $m\le21$ |
 | `Wilf.NumSgp.wilf_six_bound` | $e=6$ and $m\ge305$, including the quantitative estimate |
@@ -43,25 +63,19 @@ No upper bound on the conductor, genus or word length is assumed.
 | `Wilf.NumSgp.conductor_six` | $e=6$ and $m\ge41$ imply $c\ge3m+5$ |
 | `Wilf.NumSgp.wilf_six_strict` | $e=6$ and $m\ge309$ |
 | [Wilf.wilf_six_range_plain](Wilf/WilfSixRange.lean) | Generating sets of size at most six with the indicated range hypothesis |
-| [Wilf.wilf_six_plain_iff_remaining](Wilf/Six/Reduction.lean) | Exact equivalence between the unrestricted target and the two remaining cases |
+| [Wilf.wilf_six_plain_iff_remaining](Wilf/Six/Reduction.lean) | Exact equivalence between the unrestricted target and the two cases handled by the finite proof |
 
-Use the [canonical factorization](Wilf/Weak.lean) of each Apéry element
-in the five minimal generators other than $m$. Let $p$ be the maximum
-number of distinct generators in one such factorization. For $e=6$, the
-Lean proofs also give the following refinement.
+Let $p$ be the maximum support size of a [canonical factorization](Wilf/Weak.lean)
+of an Apéry element in the five minimal generators other than $m$.
+[Reduction](Wilf/Six/Reduction.lean) isolates two cases with $c>2m$.
+The table shows how the proof covers all multiplicities in dimension six.
 
-| $p$ | Multiplicities covered, in addition to $c\le2m$ | Module |
+| $p$ | Direct argument | Finite comparisons in Lean |
 | --- | --- | --- |
-| 1 or 2 | All | [Pair](Wilf/Six/Pair.lean) |
-| 3 | $m\le21$ or $m\ge164$ | [Low](Wilf/Six/Low.lean) and [Reduction](Wilf/Six/Reduction.lean) |
-| 4 | $m\le56$ or $m\ge305$ | [Low](Wilf/Six/Low.lean) and [Quantitative](Wilf/Six/Quantitative.lean) |
-| 5 | All | [Cube](Wilf/Six/Cube.lean) and [Quantitative](Wilf/Six/Quantitative.lean) |
-
-The two outstanding Lean obligations have $c>2m$. They are
-$p=3,\ 22\le m\le163$ and $p=4,\ 57\le m\le304$.
-The [statement equivalence](Wilf/Six/Statement.lean) allows redundant
-generators and recovers the conjectured coefficient by taking the set
-of primitive elements.
+| 1 or 2 | [All](Wilf/Six/Pair.lean) | None |
+| 3 | [$m\le21$ or $m\ge164$](Wilf/Six/Reduction.lean) | $22\le m\le163$ |
+| 4 | [$m\le56$ or $m\ge305$](Wilf/Six/Reduction.lean) | $57\le m\le304$ |
+| 5 | [All](Wilf/Six/Cube.lean) | None |
 
 ## Build and verification
 
@@ -72,15 +86,24 @@ lake exe cache get
 ./scripts/check.sh
 ```
 
-The script builds the library, scans the proof sources and runs
-`#print axioms` on 105 results. The only permitted axioms are
-`propext`, `Classical.choice` and `Quot.sound`.
-The coefficients are integer literals. Completed kernel computations use
-`decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)
-extends the comparisons to every word length by induction.
-The eight coefficient modules and four sumset scans check many
-separate finite comparisons. Use
-`LEAN_NUM_THREADS=2 ./scripts/check.sh` to reduce concurrent work.
+The script builds the library, scans the proof sources and audits
+the axiom dependencies of 150 declarations, including every page
+of the finite comparison and the three public results. The only
+permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+A clean build checks 4,544 blocks with `decide +kernel` in addition
+to the structural lemmas and the short sumset calculation. This
+can take substantial CPU time. Use `LEAN_NUM_THREADS=2 ./scripts/check.sh`
+to limit concurrent work.
+
+The following optional tests cover the generated proof declarations,
+the numeric masks and the behavior of both checkers on valid and
+deliberately corrupted data.
+
+```sh
+python3 -B scripts/grid.py --check
+lake env lean scripts/TestGrid.lean
+lake env lean --run scripts/TestScan.lean
+```
 
 The separate [research checks](research/r46/CHECKS.md) can be run with
 
@@ -162,10 +185,21 @@ and after clearing the price table.
     implies Wilf through dimension six. [Evaluate](Wilf/Six/Charge/Evaluate.lean)
     proves correctness of the cached evaluation. [Packed](Wilf/Six/Charge/Packed.lean)
     gives an alternative sufficient test using sign bits.
-13. [Blocks](Wilf/Six/Charge/Blocks.lean) splits the missing sets into
-    groups of four. [FirstRecord](Wilf/Six/Charge/FirstRecord.lean)
-    closes the first record by kernel reduction and isolates the
-    remaining 567 records.
+13. [Tail](Wilf/Six/Charge/Tail.lean) and [Stationary](Wilf/Six/Charge/Stationary.lean)
+    extend the comparisons at length 17 to any greater admissible length.
+    [StableData](Wilf/Six/Charge/StableData.lean) checks the required
+    conditions for every record.
+14. [Grid](Wilf/Six/Charge/Grid.lean) combines 102 integer margins in
+    one integer. [Margin](Wilf/Six/Charge/Margin.lean) proves the sign
+    test. [Masks](Wilf/Six/Charge/Masks.lean) proves that the test
+    includes all required positions.
+15. [Sound](Wilf/Six/Charge/Sound.lean) derives the local inequalities.
+    [Matches](Wilf/Six/Charge/Matches.lean) recovers the original scan.
+    [Complete](Wilf/Six/Charge/Complete.lean) combines the kernel proofs
+    on all [29 pages](Wilf/Six/Charge/Verified) and discharges the
+    hypotheses of the general reduction.
+
+## Attribution
 
 The library builds on [wilf-five](https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d)
 and [wilf-four](https://github.com/LckyLke/wilf-four).
@@ -173,3 +207,7 @@ The small-multiplicity argument is based on
 [Eliahou’s graph-theoretic approach](https://arxiv.org/abs/1909.03699).
 AI assistance was used for the mathematics, coefficient search, Lean code
 and verification tooling. Independent mathematical review is welcome.
+
+The [Palomar branch](https://github.com/LckyLke/wilf-six/tree/palomar)
+adds the standalone comparison statement and metadata. The main branch
+contains the proof library and its tests.
