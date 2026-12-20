@@ -68,6 +68,42 @@ theorems=(
   Wilf.Six.Orbits.select
   Wilf.Six.Prices.representatives_ok
   Wilf.Six.six_of_prices
+  Wilf.Six.Charge.balance_bound
+  Wilf.Six.Charge.Term.total_bound
+  Wilf.Six.Charge.rows
+  Wilf.Six.Charge.Plan.rows
+  Wilf.Six.Charge.six_of_local
+  Wilf.Six.Charge.Choice.transport
+  Wilf.Six.Charge.Frame.below
+  Wilf.Six.Charge.linked_ok
+  Wilf.Six.Charge.linked_of_listed
+  Wilf.Six.Charge.six_of_comparisons
+  Wilf.Six.Charge.delta_step
+  Wilf.Six.Charge.fits_of_extremes
+  Wilf.Six.Charge.Packet.rows_bound
+  Wilf.Six.Charge.records_count
+  Wilf.Six.Charge.headers
+  Wilf.Six.Charge.six_of_pointwise
+  Wilf.Six.Charge.Scan.admitted
+  Wilf.Six.Charge.Scan.sweep_ok
+  Wilf.Six.Charge.Scan.check_ok
+  Wilf.Six.Charge.Scan.six_of_scan
+  Wilf.Six.Charge.Scan.cached_eq
+  Wilf.Six.Charge.Scan.run_eq
+  Wilf.Six.Charge.Scan.six_of_run
+  Wilf.Six.Charge.Scan.normal_all
+  Wilf.Six.Charge.Scan.correction_zero
+  Wilf.Six.Charge.Scan.packet_rows
+  Wilf.Six.Charge.Lanes.nonnegative_ok
+  Wilf.Six.Charge.Lanes.six_of_batches
+  Wilf.Six.Charge.Lanes.balance_abs
+  Wilf.Six.Charge.Lanes.small_all
+  Wilf.Six.Charge.Lanes.delta_abs
+  Wilf.Six.Charge.Lanes.margins_bounded
+  Wilf.Six.Charge.Lanes.packed_ok
+  Wilf.Six.Charge.Lanes.six_of_packed
+  Wilf.Six.Charge.Scan.first_checked
+  Wilf.Six.Charge.Scan.six_of_tail
   Wilf.NumSgp.conductor_six
   Wilf.Six.of_pairs
   Wilf.Six.three_low
@@ -80,6 +116,7 @@ theorems=(
   Wilf.NumSgp.wilf_six_large
   Wilf.NumSgp.wilf_six_strict
   Wilf.wilf_six_plain_iff_remaining
+  Wilf.wilf_six_plain_of_scan
   Wilf.wilf_six_range_plain
 )
 {
@@ -90,7 +127,15 @@ out="$(lake env lean .lake/audit.lean)" || { echo "$out" >&2; exit 1; }
 echo "$out"
 for thm in "${theorems[@]}"; do
   expected='[propext, Classical.choice, Quot.sound]'
-  if [[ "$thm" == Wilf.Six.listed_ok ]]; then expected='[propext, Quot.sound]'; fi
+  case "$thm" in
+    Wilf.Six.Charge.records_count)
+      grep -Fxq "'$thm' does not depend on any axioms" <<< "$out" ||
+        { echo "Unexpected axioms for $thm" >&2; exit 1; }
+      continue ;;
+    Wilf.Six.listed_ok|Wilf.Six.Charge.Frame.below|Wilf.Six.Charge.linked_ok|\
+    Wilf.Six.Charge.linked_of_listed|Wilf.Six.Charge.headers)
+      expected='[propext, Quot.sound]' ;;
+  esac
   grep -Fxq "'$thm' depends on axioms: $expected" <<< "$out" ||
     { echo "Unexpected axioms for $thm" >&2; exit 1; }
 done

@@ -2,12 +2,21 @@
 
 **Luke Friedrichs** · Lean 4.36.0 · Apache-2.0
 
-This is a work in progress. The Lean library proves the ranges below
-and reduces the general statement for $e\le 6$ to two remaining cases.
-The [computer-assisted argument](research/r46/PROOF.md) covers the remaining
-cases separately. Lean checks support and interval coverage. The weighted
-row sums and pointwise price comparisons for these tables still require
-a Lean proof. See the [formalization boundary](STATUS.md) for the exact statements and checks.
+**Status.** The proof for all $e\le6$ has been reduced in Lean to
+one explicit Boolean equality. All 568 records returned `true` when
+evaluated in Lean. The first record also passed full kernel reduction.
+The local comparisons for the other 567 still require a kernel proof.
+The [formalization boundary](STATUS.md) distinguishes the established
+ranges from the [computer-assisted argument](research/r46/PROOF.md).
+
+```lean
+import Wilf
+open Wilf.Six.Charge
+
+#check Wilf.wilf_six_plain_of_scan
+#check Scan.six_of_tail
+-- The remaining sufficient condition is records.tail.all Scan.check = true.
+```
 
 Let $S$ be a numerical semigroup of embedding dimension $e$,
 multiplicity $m$ and conductor $c$. Write $L=S\cap[0,c)$.
@@ -64,9 +73,9 @@ lake exe cache get
 ```
 
 The script builds the library, scans the proof sources and runs
-`#print axioms` on 68 results. The only permitted axioms are
+`#print axioms` on 105 results. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
-The coefficients are integer literals. The finite comparisons use
+The coefficients are integer literals. Completed kernel computations use
 `decide +kernel`, and the [tail proof](Wilf/Six/Numeric.lean)
 extends the comparisons to every word length by induction.
 The eight coefficient modules and four sumset scans check many
@@ -78,6 +87,9 @@ The separate [research checks](research/r46/CHECKS.md) can be run with
 ```sh
 python3 -B scripts/entries.py --check
 python3 -B scripts/orbits.py --check
+python3 -B scripts/frames.py --check
+python3 -B scripts/packets.py --check
+python3 -B scripts/charges.py
 python3 -B research/r46/verify.py
 ./research/r46/check_lean.sh
 ```
@@ -86,6 +98,28 @@ The integer verifier uses only the Python standard library. The recorded
 run checks 566 certificates on 11,322,755 local profiles, as well as the
 earlier certificates and the short sumset calculation. The Lean theorems
 do not import any result of that program.
+
+The second Python calculation (`scripts/charges.py`) tests the new
+edge prices on all labeled supports and missing sets. It uses no
+permutation pruning inside a record. In 25,407,453 combinations of
+support, missing set, length and height it tests 116,460,333 feasible
+masses. Its minimum margin is positive on every record. It also checks
+that no singleton correction is needed.
+
+After building, run the [Lean evaluator](scripts/Scan.lean) with
+
+```sh
+LEAN_NUM_THREADS=7 lake env lean --run scripts/Scan.lean
+```
+
+Two optional arguments give the zero-based start and record count.
+For instance, appending `0 1` runs the first record. The full evaluation
+on the development machine took about 16 minutes. The command exits
+unsuccessfully on a failed comparison. It adds no theorem to Lean.
+The [local log](research/r46/lean-evaluation.log) records the result.
+The [regression test](scripts/TestScan.lean) checks the first record,
+then verifies rejection after increasing the mass coefficient by $10^{18}$
+and after clearing the price table.
 
 ## Proof map
 
@@ -118,9 +152,20 @@ do not import any result of that program.
    families to 145 representatives. [Windows](Wilf/Six/Orbits/Windows.lean)
    and [All](Wilf/Six/Orbits/All.lean) verify interval coverage for each
    required choice of light letters.
-10. [Prices](Wilf/Six/Prices.lean) reduces the remaining goal to the
-    aggregate row bounds and the pointwise price comparisons. Both
-    premises of `six_of_prices` are open.
+10. [Charge](Wilf/Six/Charge/Bound.lean) combines the signed edge and
+    vertex terms. [Normalization](Wilf/Six/Charge/Normalization.lean)
+    checks the aggregate row inequality for all 568 proposed plans.
+11. [Frames](Wilf/Six/Charge/Frames.lean) checks the light-set transports
+    and ceilings. [Mass](Wilf/Six/Charge/Mass.lean) reduces the local
+    price test to the two extreme feasible masses.
+12. [Scan](Wilf/Six/Charge/Scan.lean) proves that a successful finite scan
+    implies Wilf through dimension six. [Evaluate](Wilf/Six/Charge/Evaluate.lean)
+    proves correctness of the cached evaluation. [Packed](Wilf/Six/Charge/Packed.lean)
+    gives an alternative sufficient test using sign bits.
+13. [Blocks](Wilf/Six/Charge/Blocks.lean) splits the missing sets into
+    groups of four. [FirstRecord](Wilf/Six/Charge/FirstRecord.lean)
+    closes the first record by kernel reduction and isolates the
+    remaining 567 records.
 
 The library builds on [wilf-five](https://github.com/LckyLke/wilf-five/tree/72ae995d9d0440f4e5d678898fa46ff0d7c57e5d)
 and [wilf-four](https://github.com/LckyLke/wilf-four).

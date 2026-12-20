@@ -2,4 +2,6 @@ module
 
 public import Wilf.WilfSixRange
 public import Wilf.Six.Coverage
-public import Wilf.Six.Prices
+public import Wilf.WilfSixCheck
+public import Wilf.Six.Charge.Packed
+public import Wilf.Six.Charge.FirstRecord

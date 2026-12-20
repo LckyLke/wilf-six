@@ -27,8 +27,7 @@ Wilf.StatementCheck.Plain 6
 
 The two premises require witnesses. Each witness includes proofs of the
 weighted row bounds, the local comparison for every nonzero word and
-positivity of the combined lower bound. No theorem assumes the output
-of a program.
+positivity of the combined lower bound. The recorded implications expose every outstanding hypothesis.
 
 * [Box](Wilf/Six/Box.lean) pairs complementary subwords, bounds their
   number using the Apéry columns and bounds the length plus maximum
@@ -141,29 +140,91 @@ the actual cost of an interval, given a local comparison.
   all required bits. The two support-size records apply to any family
   of the stated support size.
 
-## What remains outside the kernel
+## From the global counting argument to a closed test
 
-The latest sufficient condition is proved in
-[Prices](Wilf/Six/Prices.lean).
+The [edge bound](Wilf/Six/Charge/Edges.lean) moves signed prices along
+all legal one-letter extensions. A rate is increasing in height and
+decreasing in the number of missing letters. This gives a lower bound
+on the total outgoing charges minus the incoming charges. Its boundary
+term is the negative of the charge at the empty word. The separately
+priced first occurrence has a nonnegative coefficient because the
+number of singleton exponents is bounded below by $2s-\ell$.
+
+[Terms](Wilf/Six/Charge/Terms.lean) combines the face, rank, plane,
+height and short-word contributions. [Bound](Wilf/Six/Charge/Bound.lean)
+allows a signed correction at one singleton, which occurs exactly once.
+[Normalization](Wilf/Six/Charge/Normalization.lean) proves this correction
+is zero for **all 568 decoded plans**. Its theorem `Scan.packet_rows`
+establishes the global inequality directly for their raw terms.
+
+[Frames](Wilf/Six/Charge/Frames.lean) checks each requested light set
+against a permutation preserving the family. For unsplit records the
+test uses the weaker depth bound and ignores restrictions involving
+heavy letters. The two generic records enlarge the possible family
+and omit its face restrictions. [Window](Wilf/Six/Charge/Window.lean)
+proves that every required profile is retained.
+
+[Mass](Wilf/Six/Charge/Mass.lean) uses decreasing successive increments
+of the tangent credit. For fixed support, missing set, length and height
+the charge is affine in the missing mass. The difference between the
+available cost and the charge is concave, so its minimum occurs at
+an endpoint. The input generator sorts the tangents in descending
+order. This changes 18 lists, preserves their sum of squares and can
+only increase prefix credits. The kernel checks the resulting lists.
+
+[Packet](Wilf/Six/Charge/Packet.lean) decodes integer literals emitted
+by [packets.py](scripts/packets.py). [Records](Wilf/Six/Charge/Records.lean)
+proves that the data retain every header and frame in order.
+
+## Remaining kernel obligation
+
+The [final implication](Wilf/WilfSixCheck.lean) is sufficient for the
+unrestricted target, with no free parameters in its first premise.
 
 ```lean
-Wilf.Six.six_of_prices :
-  Wilf.Six.Prices 3 → Wilf.Six.Prices 4 → Wilf.StatementCheck.Plain 6
+open Wilf.Six.Charge in
+example (h : records.all Scan.check = true) : Wilf.StatementCheck.Plain 6 :=
+  Scan.six_of_scan h
 ```
 
-Each set bit requires a proof for that light-letter subset. A witness
-must supply a relabeling and a single price function with two properties.
+The [Lean evaluator](scripts/Scan.lean) returned true on all 568
+records, using a function proved equal to the reference checker in
+[Evaluate](Wilf/Six/Charge/Evaluate.lean). The executable's result
+is recorded in [the log](research/r46/lean-evaluation.log). The
+independent [Python calculation](scripts/charges.py) tests all feasible
+masses and agrees on acceptance. Neither result enters the proof as
+an axiom. Proving the closed equality in the kernel remains open.
 
-1. Its sum on the actual words is bounded below by the mass multiplier
-   times $m-1$ plus the specified constant. This requires assembling the
-   counting inequalities with the signed coefficients.
-2. On every allowed labeled profile the same price is at most the
-   available cost. This requires formal checks of the local inequalities,
-   including any symmetry used to reduce their number.
+[Blocks](Wilf/Six/Charge/Blocks.lean) splits each support into eight
+independent groups of four missing sets. [FirstRecord](Wilf/Six/Charge/FirstRecord.lean)
+proves `Scan.check Scan.firstRecord = true` in the kernel for the complete
+first certificate, file 6, index 0. Its nine supports produce 72 smaller
+reductions. The following implication is proved without any postulate
+about execution of the evaluator.
 
-The Python checker performs the numerical comparisons. None of its
-results is imported as a proof. In particular `Prices 3` and `Prices 4`
-remain hypotheses, even though a matching interval record is now guaranteed.
+```lean
+open Wilf.Six.Charge in
+example (h : records.tail.all Scan.check = true) : Wilf.StatementCheck.Plain 6 :=
+  Scan.six_of_tail h
+```
+
+On the development machine a single unsplit trial was stopped when
+resident memory reached 10 GB. With split reductions the first record
+built in 410 seconds. Its 8,739 profiles before choosing a mass represent
+only a small part of the total. The 567 remaining records need a faster
+way to compute the margins in the kernel for practical checking.
+
+[Packed](Wilf/Six/Charge/Packed.lean) provides an alternative route.
+For each support, missing set and endpoint, encode the signed margins
+for six heights and 128 lengths as the coefficients of a polynomial
+evaluated at $2^{96}$. Set unused margins to zero. The [magnitude
+proof](Wilf/Six/Charge/Magnitude.lean) bounds every coefficient in
+absolute value by $2^{80}$. Adding $2^{95}$ to each coefficient then
+allows all sign tests by one mask, with no carries between positions.
+The [digit lemma](Wilf/Six/Charge/Lanes.lean) proves this implication.
+The remaining computational problem is to calculate those integers
+efficiently in the kernel. A proof of either the scalar equality
+or the packed equality suffices.
 
 ## Comparison target
 

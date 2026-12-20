@@ -89,8 +89,10 @@ The [main library](../../STATUS.md) additionally checks the profile
 restrictions, relabeling and short sumset estimate. The Python verifier
 also applies the round 45 prices to the extra intervals 161–163 and
 267–304 in the formal reduction. It recomputes all length bounds
-and local comparisons for those intervals. Construction and verification
-of the full tables in Lean remain open.
+and local comparisons for those intervals. The [packet decoder](../../Wilf/Six/Charge/Packet.lean) now supplies
+concrete Lean plans. Their [global inequalities](../../Wilf/Six/Charge/Normalization.lean)
+are kernel-checked. All records passed the [Lean evaluator](lean-evaluation.log).
+Kernel reduction of the full local test remains open.
 
 ## Optional search
 
